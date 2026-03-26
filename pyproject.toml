@@ -9,11 +9,20 @@ dependencies = [
     "fastapi>=0.121.3",
     "llama-index-embeddings-azure-openai>=0.4.1",
     "llama-index-llms-azure-openai>=0.4.2",
+    "llama-index-core>=0.13.4",
+    "uvicorn>=0.32.1",
+    "httpx>=0.28.1",
+    "pandas>=2.2.0",
+    "datasets>=3.2.0",
 ]
 
 [dependency-groups]
 dev = [
     "pytest>=9.0.1",
+    "requests>=2.32.3",
+    "jupyter>=1.1.1",
+    "ipykernel>=6.29.5",
+    "matplotlib>=3.9.0",
 ]
 
 [tool.pytest.ini_options]

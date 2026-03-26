@@ -64,29 +64,80 @@ See `docs/authentication.md` for more details on authentication setup.
 
 ### Starting the API Server
 
+**Interactive Mode** (logs to console):
+```powershell
+.\start_server.ps1
+```
+
+**Background Mode** (logs to file):
+```powershell
+.\start_server_bg.ps1
+```
+
+The API will be available at: http://localhost:8000
+Interactive docs: http://localhost:8000/docs
+
+See `SERVER_SCRIPTS.md` for more server management commands.
 
 ### API Documentation
+
+Once the server is running, visit:
+- **Swagger UI**: http://localhost:8000/docs
+- **ReDoc**: http://localhost:8000/redoc
+- **OpenAPI JSON**: http://localhost:8000/openapi.json
 
 ### Key Endpoints
 
 #### Health Check
+```powershell
+Invoke-WebRequest http://localhost:8000/health
+```
 
 #### Ingest Data
+```powershell
+# Trigger ingestion (takes 1-2 minutes)
+Invoke-WebRequest -Method POST http://localhost:8000/ingest/
 
-
-
+# Check status
+Invoke-WebRequest http://localhost:8000/ingest/status
+```
 
 #### Query Documents
+```powershell
+Invoke-WebRequest -Method POST -Uri http://localhost:8000/query/ `
+  -ContentType "application/json" `
+  -Body '{"query":"What is Python?","top_k":5}'
+```
 
 #### Generate Answer (RAG)
+```powershell
+Invoke-WebRequest -Method POST -Uri http://localhost:8000/generate/ `
+  -ContentType "application/json" `
+  -Body '{"query":"What is artificial intelligence?","top_k":5}'
+```
 
 ## Observability with Jupyter Notebooks
 
-The system includes three Jupyter notebooks for inspecting and understanding the RAG pipeline.
+The system includes four Jupyter notebooks for inspecting and understanding the RAG pipeline:
 
-
+1. **01_ingestion_observability.ipynb** - Observe data loading and vector storage
+2. **02_retrieval_observability.ipynb** - Explore query and retrieval behavior
+3. **03_rag_observability.ipynb** - Analyze complete RAG pipeline
+4. **04_evaluation.ipynb** - Evaluate system quality with test questions
 
 ### Running Notebooks
+
+```powershell
+# Start API server (if not already running)
+.\start_server_bg.ps1
+
+# Launch Jupyter
+uv run jupyter notebook notebooks/
+
+# Open and run notebooks in order 01 → 02 → 03 → 04
+```
+
+See `notebooks/README.md` for detailed guide.
 
 
 ## Project Structure
@@ -111,7 +162,7 @@ All model access goes through the `llamaindex_models.py` isolation layer. See `d
 ## Development Workflow
 
 ### 1. First Time Setup
-```bash
+```powershell
 # Authenticate
 azd auth login --scope api://ailab/Model.Access
 
@@ -120,16 +171,34 @@ uv venv
 uv sync
 
 # Start API server
-
+.\start_server_bg.ps1
 ```
 
 ### 2. Ingest Data
+```powershell
+# Either via API
+Invoke-WebRequest -Method POST http://localhost:8000/ingest/
 
+# Or via notebook
+uv run jupyter notebook notebooks/01_ingestion_observability.ipynb
+```
 
 ### 3. Explore with Notebooks
+```powershell
+uv run jupyter notebook notebooks/
 
+# Run notebooks in sequence:
+# 01 → Ingestion
+# 02 → Retrieval
+# 03 → RAG Generation
+# 04 → Evaluation
+```
 
 ### 4. Iterate and Observe
+- Query the API with custom questions
+- Adjust parameters (top_k, temperature, max_tokens)
+- Run evaluation to measure improvements
+- View logs: `.\view_logs.ps1`
 
 
 ## Troubleshooting
